@@ -20,10 +20,12 @@ interface IBoardElementProps {
     board: Board
     selected?: boolean
     onClick: (board: Board) => void
+    actionLabel?: string
+    showAction?: boolean
 }
 
 const SetupBoardElement: FC<CardProps & IBoardElementProps> = (props) => {
-    const { board, selected, onClick, ...rest } = props
+    const { board, selected, onClick, actionLabel, showAction, ...rest } = props
 
     const theme = useTheme()
     const { formatMessage } = useIntl()
@@ -58,7 +60,7 @@ const SetupBoardElement: FC<CardProps & IBoardElementProps> = (props) => {
                     <Chip
                         sx={{ margin: '0.25em' }}
                         icon={<Person />}
-                        label={`${board.minPlayers}-${board.maxPlayers ?? 6} players`}
+                        label={`${board.minPlayers}-${board.maxPlayers ?? 6} ${formatMessage({ id: 'players' }).toLowerCase()}`}
                     />
                     <Chip
                         sx={{ margin: '0.25em' }}
@@ -87,11 +89,13 @@ const SetupBoardElement: FC<CardProps & IBoardElementProps> = (props) => {
                         {board[expanded].toString().replaceAll(',', ', ')}
                     </Typography>
                 )}
-                <CardActions sx={{ paddingBottom: 0 }}>
-                    <Button size={'small'} variant={'text'} onClick={() => onClick(board)}>
-                        {formatMessage({ id: 'useThisBoard' })}
-                    </Button>
-                </CardActions>
+                {showAction !== false && (
+                    <CardActions sx={{ paddingBottom: 0 }}>
+                        <Button size={'small'} variant={'text'} onClick={() => onClick(board)}>
+                            {actionLabel ?? formatMessage({ id: 'useThisBoard' })}
+                        </Button>
+                    </CardActions>
+                )}
             </CardContent>
         </Card>
     )
