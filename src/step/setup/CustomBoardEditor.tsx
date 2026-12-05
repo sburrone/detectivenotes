@@ -1,10 +1,16 @@
 import { ChangeEvent, useState } from 'react'
-import { Stack, TextField, Typography } from '@mui/material'
+import { Slider, Stack, TextField, Typography } from '@mui/material'
 import { useIntl } from 'react-intl'
 import { CustomModal } from '../../components/CustomModal.tsx'
 import { Button } from '../../components/CustomButtons.tsx'
 import { useCustomBoardsStore } from '../../store/useCustomBoardsStore.ts'
-import { CUSTOM_BOARD_MAX_ITEMS, CUSTOM_BOARD_MAX_PLAYERS, CUSTOM_BOARD_MIN_PLAYERS } from '../../customBoards.ts'
+import {
+    CUSTOM_BOARD_DEFAULT_MAX_PLAYERS,
+    CUSTOM_BOARD_DEFAULT_MIN_PLAYERS,
+    CUSTOM_BOARD_MAX_ITEMS,
+    CUSTOM_BOARD_MAX_PLAYERS,
+    CUSTOM_BOARD_MIN_PLAYERS,
+} from '../../customBoards.ts'
 import { Item } from '../../types.ts'
 
 const itemLabelKeys: Record<Item, string> = {
@@ -29,37 +35,24 @@ const CustomBoardEditor = ({ open, setOpen }: ICustomBoardEditorProps) => {
     const addBoard = useCustomBoardsStore((state) => state.addBoard)
 
     const [name, setName] = useState('')
-    const [minPlayers, setMinPlayers] = useState(String(CUSTOM_BOARD_MIN_PLAYERS))
-    const [maxPlayers, setMaxPlayers] = useState(String(CUSTOM_BOARD_MAX_PLAYERS))
+    const [playerRange, setPlayerRange] = useState<[number, number]>([
+        CUSTOM_BOARD_DEFAULT_MIN_PLAYERS,
+        CUSTOM_BOARD_DEFAULT_MAX_PLAYERS,
+    ])
     const [characters, setCharacters] = useState('')
     const [weapons, setWeapons] = useState('')
     const [rooms, setRooms] = useState('')
+
+    const [minPlayers, maxPlayers] = playerRange
 
     const characterItems = splitItems(characters)
     const weaponItems = splitItems(weapons)
     const roomItems = splitItems(rooms)
 
-    const minPlayersNumber = Number(minPlayers)
-    const maxPlayersNumber = Number(maxPlayers)
-    const playerRangeValid =
-        Number.isInteger(minPlayersNumber) &&
-        Number.isInteger(maxPlayersNumber) &&
-        minPlayersNumber >= CUSTOM_BOARD_MIN_PLAYERS &&
-        maxPlayersNumber <= CUSTOM_BOARD_MAX_PLAYERS
-    const playerOrderValid = minPlayersNumber <= maxPlayersNumber
-    const playerError = !playerRangeValid
-        ? formatMessage(
-              { id: 'customBoards.error.playerRange' },
-              { min: CUSTOM_BOARD_MIN_PLAYERS, max: CUSTOM_BOARD_MAX_PLAYERS }
-          )
-        : !playerOrderValid
-          ? formatMessage({ id: 'customBoards.error.playerOrder' })
-          : undefined
-
     const itemsValid = [characterItems, weaponItems, roomItems].every(
         (items) => items.length >= 1 && items.length <= CUSTOM_BOARD_MAX_ITEMS
     )
-    const isValid = !!name.trim() && playerRangeValid && playerOrderValid && itemsValid
+    const isValid = !!name.trim() && itemsValid
 
     const getItemsHelperText = (items: string[]) => {
         if (items.length === 0) return formatMessage({ id: 'customBoards.error.atLeastOne' })
@@ -75,8 +68,8 @@ const CustomBoardEditor = ({ open, setOpen }: ICustomBoardEditorProps) => {
 
         addBoard({
             name: name.trim(),
-            minPlayers: minPlayersNumber,
-            maxPlayers: maxPlayersNumber,
+            minPlayers,
+            maxPlayers,
             characters: characterItems,
             weapons: weaponItems,
             rooms: roomItems,
@@ -108,27 +101,25 @@ const CustomBoardEditor = ({ open, setOpen }: ICustomBoardEditorProps) => {
                     error={!!name && !name.trim()}
                     onChange={(event: ChangeEvent<HTMLInputElement>) => setName(event.target.value)}
                 />
-                <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
-                    <TextField
-                        required
-                        fullWidth
-                        type={'number'}
-                        label={formatMessage({ id: 'customBoards.minPlayers' })}
-                        value={minPlayers}
-                        error={!!playerError}
-                        helperText={playerError}
-                        onChange={(event: ChangeEvent<HTMLInputElement>) => setMinPlayers(event.target.value)}
-                        slotProps={{ htmlInput: { min: CUSTOM_BOARD_MIN_PLAYERS, max: CUSTOM_BOARD_MAX_PLAYERS } }}
-                    />
-                    <TextField
-                        required
-                        fullWidth
-                        type={'number'}
-                        label={formatMessage({ id: 'customBoards.maxPlayers' })}
-                        value={maxPlayers}
-                        error={!!playerError}
-                        onChange={(event: ChangeEvent<HTMLInputElement>) => setMaxPlayers(event.target.value)}
-                        slotProps={{ htmlInput: { min: CUSTOM_BOARD_MIN_PLAYERS, max: CUSTOM_BOARD_MAX_PLAYERS } }}
+                <Stack spacing={1}>
+                    <Typography>
+                        {formatMessage({ id: 'customBoards.playerRange' }, { min: minPlayers, max: maxPlayers })}
+                    </Typography>
+                    <Slider
+                        value={playerRange}
+                        onChange={(_event, value) => setPlayerRange(value as [number, number])}
+                        min={CUSTOM_BOARD_MIN_PLAYERS}
+                        max={CUSTOM_BOARD_MAX_PLAYERS}
+                        step={1}
+                        marks={[
+                            { value: CUSTOM_BOARD_MIN_PLAYERS, label: String(CUSTOM_BOARD_MIN_PLAYERS) },
+                            { value: CUSTOM_BOARD_MAX_PLAYERS, label: String(CUSTOM_BOARD_MAX_PLAYERS) },
+                        ]}
+                        valueLabelDisplay={'auto'}
+                        getAriaLabel={(index) =>
+                            formatMessage({ id: index === 0 ? 'customBoards.minPlayers' : 'customBoards.maxPlayers' })
+                        }
+                        sx={{ marginInline: '1em' }}
                     />
                 </Stack>
                 {itemFields.map(({ item, value, setValue, items }) => (

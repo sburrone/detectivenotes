@@ -39,9 +39,17 @@ describe('encodeBoard / decodeBoard', () => {
     it('rejects malformed or incomplete boards', () => {
         expect(decodeBoard('not base64 at all')).toBeUndefined()
         expect(decodeBoard(btoa(JSON.stringify({ ...sharedBoard, characters: [] })))).toBeUndefined()
-        expect(decodeBoard(btoa(JSON.stringify({ ...sharedBoard, minPlayers: 8 })))).toBeUndefined()
+        expect(decodeBoard(btoa(JSON.stringify({ ...sharedBoard, minPlayers: 21 })))).toBeUndefined()
         expect(decodeBoard(btoa(JSON.stringify({ ...sharedBoard, maxPlayers: 1 })))).toBeUndefined()
         expect(decodeBoard(btoa(JSON.stringify({ ...sharedBoard, name: '  ' })))).toBeUndefined()
+    })
+
+    it('accepts boards for up to twenty players', () => {
+        expect(decodeBoard(encodeBoard({ ...board, minPlayers: 8, maxPlayers: 20 }))).toEqual({
+            ...sharedBoard,
+            minPlayers: 8,
+            maxPlayers: 20,
+        })
     })
 })
 

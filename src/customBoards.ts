@@ -1,8 +1,10 @@
 import { Board } from './types.ts'
 
 export const CUSTOM_BOARD_QUERY_PARAM = 'installBoard'
+export const CUSTOM_BOARD_DEFAULT_MIN_PLAYERS = 2
+export const CUSTOM_BOARD_DEFAULT_MAX_PLAYERS = 6
 export const CUSTOM_BOARD_MIN_PLAYERS = 2
-export const CUSTOM_BOARD_MAX_PLAYERS = 6
+export const CUSTOM_BOARD_MAX_PLAYERS = 20
 export const CUSTOM_BOARD_MIN_ITEMS = 1
 export const CUSTOM_BOARD_MAX_ITEMS = 50
 
