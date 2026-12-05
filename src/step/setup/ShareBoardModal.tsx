@@ -1,4 +1,4 @@
-import { Box, Stack, TextField, Typography } from '@mui/material'
+import { Box, Stack, TextField, Typography, useTheme } from '@mui/material'
 import { useIntl } from 'react-intl'
 import QRCode from 'react-qr-code'
 import { Check, ContentCopy, Share } from '@mui/icons-material'
@@ -18,6 +18,7 @@ const QR_CODE_MAX_BYTES = 2_900
 
 const ShareBoardModal = ({ board, open, setOpen }: IShareBoardModalProps) => {
     const { formatMessage } = useIntl()
+    const theme = useTheme()
     const { shareUrl, canShare, copyLink, share, copied } = useBoardSharing(board)
     const qrCodeTooLarge = new TextEncoder().encode(shareUrl).length > QR_CODE_MAX_BYTES
 
@@ -33,16 +34,14 @@ const ShareBoardModal = ({ board, open, setOpen }: IShareBoardModalProps) => {
                 {qrCodeTooLarge ? (
                     <Typography color={'error'}>{formatMessage({ id: 'customBoards.qrTooLarge' })}</Typography>
                 ) : (
-                    <Box
-                        sx={{
-                            display: 'flex',
-                            justifyContent: 'center',
-                            padding: 2,
-                            backgroundColor: '#ffffff',
-                            borderRadius: 1,
-                        }}
-                    >
-                        <QRCode value={shareUrl} size={220} level={'L'} />
+                    <Box sx={{ display: 'flex', justifyContent: 'center', padding: 2 }}>
+                        <QRCode
+                            value={shareUrl}
+                            size={220}
+                            level={'L'}
+                            bgColor={'transparent'}
+                            fgColor={theme.palette.text.primary}
+                        />
                     </Box>
                 )}
                 <TextField
