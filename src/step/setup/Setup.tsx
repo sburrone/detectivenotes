@@ -154,43 +154,50 @@ const Setup: FC<ISetupProps> = (props) => {
 
     return (
         <div>
-            <UpperBar>
-                <IconButton variant={'text'} onClick={() => setStep(Step.MAIN)}>
-                    <ArrowBack />
-                </IconButton>
-                <Typography variant={'h6'} sx={{ flexGrow: 1 }}>
-                    {formatMessage({ id: 'newGame' })}
-                </Typography>
-                <IconButton variant={'text'} onClick={() => setSettingsOpen(true)}>
-                    <Settings />
-                </IconButton>
-            </UpperBar>
-            <Box sx={{ padding: '1em' }}>
-                <Stepper
-                    alternativeLabel
-                    activeStep={activeStep}
-                    sx={{ maxWidth: '50em', margin: 'auto', marginBottom: '2em' }}
-                >
-                    {steps.map((label, index) => {
-                        const stepProps: { completed?: boolean } = {}
-                        const labelProps: {
-                            optional?: ReactNode
-                        } = {}
-                        if (isStepOptional(index)) {
-                            labelProps.optional = (
-                                <Typography variant="caption">{formatMessage({ id: 'optional' })}</Typography>
+            <Box
+                sx={{
+                    position: 'sticky',
+                    top: 0,
+                    zIndex: (theme) => theme.zIndex.appBar,
+                    backgroundColor: 'background.default',
+                }}
+            >
+                <UpperBar>
+                    <IconButton variant={'text'} onClick={() => setStep(Step.MAIN)}>
+                        <ArrowBack />
+                    </IconButton>
+                    <Typography variant={'h6'} sx={{ flexGrow: 1 }}>
+                        {formatMessage({ id: 'newGame' })}
+                    </Typography>
+                    <IconButton variant={'text'} onClick={() => setSettingsOpen(true)}>
+                        <Settings />
+                    </IconButton>
+                </UpperBar>
+                <Box sx={{ padding: '1em 1em 2em' }}>
+                    <Stepper alternativeLabel activeStep={activeStep} sx={{ maxWidth: '50em', margin: 'auto' }}>
+                        {steps.map((label, index) => {
+                            const stepProps: { completed?: boolean } = {}
+                            const labelProps: {
+                                optional?: ReactNode
+                            } = {}
+                            if (isStepOptional(index)) {
+                                labelProps.optional = (
+                                    <Typography variant="caption">{formatMessage({ id: 'optional' })}</Typography>
+                                )
+                            }
+                            if (isStepSkipped(index)) {
+                                stepProps.completed = false
+                            }
+                            return (
+                                <MUIStep key={label} {...stepProps}>
+                                    <StepLabel {...labelProps}>{label}</StepLabel>
+                                </MUIStep>
                             )
-                        }
-                        if (isStepSkipped(index)) {
-                            stepProps.completed = false
-                        }
-                        return (
-                            <MUIStep key={label} {...stepProps}>
-                                <StepLabel {...labelProps}>{label}</StepLabel>
-                            </MUIStep>
-                        )
-                    })}
-                </Stepper>
+                        })}
+                    </Stepper>
+                </Box>
+            </Box>
+            <Box sx={{ padding: '1em' }}>
                 {activeStep === 0 && <ChooseBoard handleChange={onChooseBoard} activeBoard={selectedBoard} />}
                 {activeStep === 1 && (
                     <ChoosePlayers
