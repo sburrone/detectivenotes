@@ -29,18 +29,26 @@ const ShareBoardModal = ({ board, open, setOpen }: IShareBoardModalProps) => {
             title={formatMessage({ id: 'customBoards.shareTitle' })}
             color={'tertiary'}
         >
-            <Stack spacing={2}>
+            <Stack spacing={2} sx={{ alignItems: 'center' }}>
                 <Typography>{formatMessage({ id: 'customBoards.shareDescription' }, { name: board.name })}</Typography>
                 {qrCodeTooLarge ? (
                     <Typography color={'error'}>{formatMessage({ id: 'customBoards.qrTooLarge' })}</Typography>
                 ) : (
-                    <Box sx={{ display: 'flex', justifyContent: 'center', padding: 2 }}>
+                    <Box
+                        sx={{
+                            display: 'flex',
+                            justifyContent: 'center',
+                            padding: 4,
+                            backgroundColor: 'text.primary',
+                            width: 'fit-content',
+                        }}
+                    >
                         <QRCode
                             value={shareUrl}
                             size={220}
                             level={'L'}
-                            bgColor={'transparent'}
-                            fgColor={theme.palette.text.primary}
+                            fgColor={theme.palette.background.paper}
+                            bgColor={theme.palette.text.primary}
                         />
                     </Box>
                 )}

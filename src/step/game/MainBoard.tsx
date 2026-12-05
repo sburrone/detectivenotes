@@ -36,7 +36,7 @@ export const MainBoard: FC<{
 
     const { gameBoard, locked: globalLocked, board, players, lockItem, advancedCards } = useGameStore()
     const { playerNamesPosition, splitscreenEnabled } = useSettingsStore()
-    console.log('AAA board', gameBoard)
+    // console.log('AAA board', gameBoard)
     const theme = useTheme()
     const { formatMessage } = useIntl()
 

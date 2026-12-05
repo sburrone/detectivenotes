@@ -31,7 +31,7 @@ const InstallBoardPrompt = () => {
                     board={previewBoard}
                     onClick={install}
                     actionLabel={formatMessage({ id: 'customBoards.installSave' })}
-                    style={{ width: '100%', margin: 0 }}
+                    style={{ width: '100%', margin: 0, marginBlockStart: 12 }}
                 />
                 <Stack direction={'row'} justifyContent={'flex-end'}>
                     <Button variant={'text'} onClick={dismiss}>

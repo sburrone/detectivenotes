@@ -101,7 +101,7 @@ const CustomBoardEditor = ({ open, setOpen }: ICustomBoardEditorProps) => {
                     error={!!name && !name.trim()}
                     onChange={(event: ChangeEvent<HTMLInputElement>) => setName(event.target.value)}
                 />
-                <Stack spacing={1}>
+                <Stack spacing={1} style={{ marginBottom: 12, paddingInline: 12 }}>
                     <Typography>
                         {formatMessage({ id: 'customBoards.playerRange' }, { min: minPlayers, max: maxPlayers })}
                     </Typography>

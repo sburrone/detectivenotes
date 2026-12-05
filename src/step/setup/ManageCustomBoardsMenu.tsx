@@ -1,9 +1,9 @@
 import { useState } from 'react'
-import { IconButton as MUIIconButton, List, ListItem, ListItemText, Stack, Typography } from '@mui/material'
+import { List, ListItem, ListItemText, Stack, Typography } from '@mui/material'
 import { Add, Delete, FileDownload, Share } from '@mui/icons-material'
 import { useIntl } from 'react-intl'
 import { CustomModal } from '../../components/CustomModal.tsx'
-import { Button } from '../../components/CustomButtons.tsx'
+import { Button, IconButton } from '../../components/CustomButtons.tsx'
 import { Board } from '../../types.ts'
 import { useCustomBoardsStore } from '../../store/useCustomBoardsStore.ts'
 import CustomBoardEditor from './CustomBoardEditor.tsx'
@@ -61,25 +61,28 @@ const ManageCustomBoardsMenu = ({ open, setOpen }: IManageCustomBoardsMenuProps)
                                     key={board.id}
                                     divider
                                     secondaryAction={
-                                        <Stack direction={'row'}>
-                                            <MUIIconButton
+                                        <Stack direction={'row'} spacing={1}>
+                                            <IconButton
+                                                sx={{ width: '40px', height: '40px' }}
+                                                size={'small'}
                                                 aria-label={formatMessage(
                                                     { id: 'customBoards.shareBoard' },
                                                     { name: board.name }
                                                 )}
                                                 onClick={() => setBoardToShare(board)}
                                             >
-                                                <Share />
-                                            </MUIIconButton>
-                                            <MUIIconButton
+                                                <Share sx={{ width: '20px', height: '20px' }} />
+                                            </IconButton>
+                                            <IconButton
+                                                sx={{ width: '40px', height: '40px' }}
                                                 aria-label={formatMessage(
                                                     { id: 'customBoards.deleteBoard' },
                                                     { name: board.name }
                                                 )}
                                                 onClick={() => setBoardToDelete(board)}
                                             >
-                                                <Delete />
-                                            </MUIIconButton>
+                                                <Delete sx={{ width: '20px', height: '20px' }} />
+                                            </IconButton>
                                         </Stack>
                                     }
                                 >

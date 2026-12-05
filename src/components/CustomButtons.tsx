@@ -31,7 +31,7 @@ export const IconButton: FC<
     const { children, ...rest } = props
     return (
         // @ts-expect-error types are wrong
-        <MUIIconButton sx={{ ...rest.sx, fontSize: '1rem' }} {...rest}>
+        <MUIIconButton sx={{ fontSize: '1rem', ...rest.sx }} {...rest}>
             {children}
         </MUIIconButton>
     )

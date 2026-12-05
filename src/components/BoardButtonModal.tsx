@@ -34,20 +34,20 @@ export const BoardButtonModal: FC = () => {
     const handleUpdate = (toUpdate: BoardIcon | number) => {
         const newIcon = typeof toUpdate === 'number' ? icon : toUpdate
         const newNumber = typeof toUpdate === 'number' ? toUpdate : number
-        console.log('AAA updating', {
-            item,
-            newIcon,
-            icon,
-            newNumber,
-            number,
-            player,
-            if:
-                item !== undefined &&
-                (newIcon !== undefined || newNumber !== undefined) &&
-                player !== undefined &&
-                icon !== undefined &&
-                number !== undefined,
-        })
+        // console.log('AAA updating', {
+        //     item,
+        //     newIcon,
+        //     icon,
+        //     newNumber,
+        //     number,
+        //     player,
+        //     if:
+        //         item !== undefined &&
+        //         (newIcon !== undefined || newNumber !== undefined) &&
+        //         player !== undefined &&
+        //         icon !== undefined &&
+        //         number !== undefined,
+        // })
         if (
             item !== undefined &&
             (newIcon !== undefined || newNumber !== undefined) &&
