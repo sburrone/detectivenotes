@@ -26,25 +26,33 @@ export const useSplitscreen = () => {
     )
 
     useEffect(() => {
-        verticalSegmentsQuery.addEventListener('change', (e) => {
-            console.log('AAA vertical change', e.matches)
+        const handleVerticalChange = (e: MediaQueryListEvent) => {
             if (e.matches) {
                 setSplitscreen('vertical')
             } else if (!hasHorizontalSegments) {
                 setSplitscreen(window.innerHeight > window.innerWidth ? 'vertical' : 'horizontal')
             } else setSplitscreen(false)
-        })
-        horizontalSegmentsQuery.addEventListener('change', (e) => {
-            console.log('AAA horizontal change', e.matches)
+        }
+        const handleHorizontalChange = (e: MediaQueryListEvent) => {
             if (e.matches) {
                 setSplitscreen('horizontal')
-            } else if (!hasHorizontalSegments) {
+            } else if (!hasVerticalSegments) {
                 setSplitscreen(window.innerHeight > window.innerWidth ? 'vertical' : 'horizontal')
             } else setSplitscreen(false)
-        })
-        window.onresize = () => {
+        }
+        const handleResize = () => {
             const newConfig = getSplitscreenConfiguration(splitscreenEnabled)
             if (newConfig !== splitscreen) setSplitscreen(newConfig)
+        }
+
+        verticalSegmentsQuery.addEventListener('change', handleVerticalChange)
+        horizontalSegmentsQuery.addEventListener('change', handleHorizontalChange)
+        window.addEventListener('resize', handleResize)
+
+        return () => {
+            verticalSegmentsQuery.removeEventListener('change', handleVerticalChange)
+            horizontalSegmentsQuery.removeEventListener('change', handleHorizontalChange)
+            window.removeEventListener('resize', handleResize)
         }
     })
 

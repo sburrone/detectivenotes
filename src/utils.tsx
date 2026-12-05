@@ -56,11 +56,26 @@ export const getBoardItems = (board: Board) => {
     return board.characters.concat(board.weapons).concat(board.rooms)
 }
 
+/**
+ * Splits the deck (minus the 3 envelope cards) evenly between the players.
+ * `numOtherPlayers` excludes the local player.
+ */
+export const getCardCounts = (board: Board, numOtherPlayers: number) => {
+    const numCards = getBoardItems(board).length - 3
+    const numPlayers = numOtherPlayers + 1
+    return {
+        numCards,
+        numPlayers,
+        numEach: Math.floor(numCards / numPlayers),
+        numLeftover: numCards % numPlayers,
+    }
+}
+
 export const initializeBoard = (board: Board, players: string[]): GameBoardRow[] => {
     return getBoardItems(board).map((item) => ({
         item: item,
         locked: false,
-        values: Array(players.length).fill({ icon: BoardIcon.RESET, badge: 0 }),
+        values: Array.from({ length: players.length }, () => ({ icon: BoardIcon.RESET, badge: 0 })),
     }))
 }
 

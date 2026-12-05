@@ -120,7 +120,7 @@ const AdvancedSetup: FC<IAdvancedSetupProps> = (props) => {
                                             {board?.characters.map((c) => (
                                                 <Grid key={c} size={6}>
                                                     <FormControlLabel
-                                                        value={publicCards.includes(c)}
+                                                        checked={publicCards.includes(c)}
                                                         disabled={
                                                             publicCards.includes(c)
                                                                 ? false
@@ -148,7 +148,7 @@ const AdvancedSetup: FC<IAdvancedSetupProps> = (props) => {
                                             {board?.weapons.map((c) => (
                                                 <Grid key={c} size={6}>
                                                     <FormControlLabel
-                                                        value={publicCards.includes(c)}
+                                                        checked={publicCards.includes(c)}
                                                         disabled={
                                                             publicCards.includes(c)
                                                                 ? false
@@ -176,7 +176,7 @@ const AdvancedSetup: FC<IAdvancedSetupProps> = (props) => {
                                             {board?.rooms.map((c) => (
                                                 <Grid key={c} size={6}>
                                                     <FormControlLabel
-                                                        value={publicCards.includes(c)}
+                                                        checked={publicCards.includes(c)}
                                                         disabled={
                                                             publicCards.includes(c)
                                                                 ? false
@@ -228,7 +228,7 @@ const AdvancedSetup: FC<IAdvancedSetupProps> = (props) => {
                                     <>
                                         <Typography fontSize={'large'} paddingTop={'0.5em'}>
                                             {formatMessage({ id: 'advancedSetup.assign.toAssign' })}:{' '}
-                                            {numLeftover ?? 0 - numToAssign}
+                                            {(numLeftover ?? 0) - numToAssign}
                                         </Typography>
                                         {players.map((player, i) => (
                                             <Stack direction={'row'} key={player}>

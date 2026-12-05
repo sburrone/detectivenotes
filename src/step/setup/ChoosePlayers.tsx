@@ -32,10 +32,10 @@ const ChoosePlayers: FC<IChoosePlayersProps> = (props) => {
     }
 
     const handleInputChange = (index: number, value: string) => {
-        const newArray = shelvedNames
-        shelvedNames[index] = value
+        const newArray = [...shelvedNames]
+        newArray[index] = value
         setShelvedNames(newArray)
-        setPlayers(shelvedNames.slice(0, playerNum - 1))
+        setPlayers(newArray.slice(0, playerNum - 1))
     }
 
     const validateField = (value: string, index: number): string | undefined => {

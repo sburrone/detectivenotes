@@ -34,11 +34,12 @@ export const useMainGameButtons = (
     const { undo, redo, pastStates, futureStates } = useGameStore.temporal.getState()
 
     useEffect(() => {
-        window.onresize = (e) => {
+        const handleResize = (e: UIEvent) => {
             setMaxButtons(Math.floor((e.target as Window).innerWidth / ICON_BUTTON_WIDTH) - 1)
         }
+        window.addEventListener('resize', handleResize)
         return () => {
-            window.onresize = null
+            window.removeEventListener('resize', handleResize)
         }
     }, [])
 

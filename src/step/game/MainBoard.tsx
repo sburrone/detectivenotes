@@ -203,7 +203,7 @@ export const MainBoard: FC<{
                         >
                             <TableCell colSpan={(players?.length ?? 0) + COL_EXTRA}>
                                 <ButtonBase sx={{ width: '100%' }} onClick={() => setOpenWeapons(!openWeapons)}>
-                                    {openSuspects ? (
+                                    {openWeapons ? (
                                         <KeyboardArrowUp
                                             sx={{
                                                 fontSize: '1.5rem',
@@ -219,7 +219,7 @@ export const MainBoard: FC<{
                                         />
                                     )}
                                     <Typography>{formatMessage({ id: 'weapons' })}</Typography>
-                                    {openSuspects ? (
+                                    {openWeapons ? (
                                         <KeyboardArrowUp
                                             sx={{
                                                 fontSize: '1.5rem',
@@ -254,7 +254,7 @@ export const MainBoard: FC<{
                         >
                             <TableCell colSpan={(players?.length ?? 0) + COL_EXTRA}>
                                 <ButtonBase sx={{ width: '100%' }} onClick={() => setOpenRooms(!openRooms)}>
-                                    {openSuspects ? (
+                                    {openRooms ? (
                                         <KeyboardArrowUp
                                             sx={{
                                                 fontSize: '1.5rem',
@@ -270,7 +270,7 @@ export const MainBoard: FC<{
                                         />
                                     )}
                                     <Typography>{formatMessage({ id: 'rooms' })}</Typography>
-                                    {openSuspects ? (
+                                    {openRooms ? (
                                         <KeyboardArrowUp
                                             sx={{
                                                 fontSize: '1.5rem',

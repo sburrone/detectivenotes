@@ -17,7 +17,7 @@ import { AdvancedCard, BoardIcon } from '../../types.ts'
 import { Check, Close, PlayingCards, QuestionMark } from '@nine-thirty-five/material-symbols-react/sharp'
 import { useState } from 'react'
 import { ExpandLess, ExpandMore } from '@mui/icons-material'
-import { getBoardIcon } from '../../utils.tsx'
+import { getBoardIcon, getCardCounts } from '../../utils.tsx'
 
 export interface IInfoPanelProps {
     open: boolean
@@ -34,9 +34,7 @@ export const InfoPanel = ({ open, setOpen, player, disableModal }: IInfoPanelPro
     const { formatMessage } = useIntl()
 
     const playerIndex = players?.indexOf(player ?? '') ?? 0
-    const numCards = board && board.characters.length + board.weapons.length + board.rooms.length - 3
-    const numPlayers = Number(players?.length) + 1
-    const numEach = (numCards && numPlayers && Math.floor(numCards / numPlayers)) ?? 0
+    const numEach = board ? getCardCounts(board, players?.length ?? 0).numEach : 0
 
     const numForPlayer =
         advancedCards?.players && advancedCards?.type === AdvancedCard.ASSIGN

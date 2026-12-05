@@ -7,7 +7,7 @@ import ChooseBoard from './ChooseBoard.tsx'
 import ChoosePlayers from './ChoosePlayers.tsx'
 import AdvancedSetup from './AdvancedSetup.tsx'
 import _ from 'lodash'
-import { initializeBoard } from '../../utils.tsx'
+import { initializeBoard, getCardCounts } from '../../utils.tsx'
 import { Button, IconButton } from '../../components/CustomButtons.tsx'
 import { useGameStore } from '../../store/useGameStore.ts'
 import { useIntl } from 'react-intl'
@@ -48,11 +48,14 @@ const Setup: FC<ISetupProps> = (props) => {
 
     const { formatMessage } = useIntl()
 
-    const numCards =
-        selectedBoard && selectedBoard.characters.length + selectedBoard.weapons.length + selectedBoard.rooms.length - 3
-    const numPlayers = players.length + 1
-    const numEach = numCards && Math.floor(numCards / numPlayers)
-    const numLeftover = numCards && numCards % numPlayers
+    const { numCards, numPlayers, numEach, numLeftover } = selectedBoard
+        ? getCardCounts(selectedBoard, players.length)
+        : {
+              numCards: undefined,
+              numPlayers: players.length + 1,
+              numEach: undefined,
+              numLeftover: undefined,
+          }
     const numAssigned = _.sum(assignedCards)
 
     useEffect(() => {
@@ -87,6 +90,22 @@ const Setup: FC<ISetupProps> = (props) => {
         setPlayers(shelvedNames.slice(0, playerLength))
     }
 
+    const finishSetup = (chosenCard: AdvancedCard) => {
+        if (!selectedBoard) return
+
+        setBoard(selectedBoard)
+        setGameBoard(initializeBoard(selectedBoard, players))
+        setOrToggleLocked(false)
+        setPlayersR(players)
+        if (chosenCard === AdvancedCard.ASSIGN) setAdvancedCardSetup({ type: chosenCard, players: assignedCards })
+        if (chosenCard === AdvancedCard.PUBLIC) {
+            lockItem(publicCards)
+        }
+
+        clear()
+        setStep(Step.GAME)
+    }
+
     const handleNext = () => {
         let newSkipped = skipped
         if (isStepSkipped(activeStep)) {
@@ -94,22 +113,14 @@ const Setup: FC<ISetupProps> = (props) => {
             newSkipped.delete(activeStep)
         }
 
-        setActiveStep((prevActiveStep) => prevActiveStep + 1)
         setSkipped(newSkipped)
 
-        if (activeStep === steps.length - 1 && selectedBoard) {
-            setBoard(selectedBoard)
-            setGameBoard(initializeBoard(selectedBoard!, players))
-            setOrToggleLocked(false)
-            setPlayersR(players)
-            if (choice === AdvancedCard.ASSIGN) setAdvancedCardSetup({ type: choice, players: assignedCards })
-            if (choice === AdvancedCard.PUBLIC) {
-                lockItem(publicCards)
-            }
-
-            clear()
-            setStep(Step.GAME)
+        if (activeStep === steps.length - 1) {
+            finishSetup(choice)
+            return
         }
+
+        setActiveStep((prevActiveStep) => prevActiveStep + 1)
     }
 
     const handleBack = () => {
@@ -126,13 +137,19 @@ const Setup: FC<ISetupProps> = (props) => {
             throw new Error("You can't skip a step that isn't optional.")
         }
 
-        setActiveStep((prevActiveStep) => prevActiveStep + 1)
         setSkipped((prevSkipped) => {
             const newSkipped = new Set(prevSkipped.values())
             newSkipped.add(activeStep)
             return newSkipped
         })
         setChoice(AdvancedCard.UNDEFINED)
+
+        if (activeStep === steps.length - 1) {
+            finishSetup(AdvancedCard.UNDEFINED)
+            return
+        }
+
+        setActiveStep((prevActiveStep) => prevActiveStep + 1)
     }
 
     return (

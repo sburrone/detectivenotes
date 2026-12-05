@@ -42,10 +42,9 @@ export const useGameStore = create<GameStore>()(
                     setAdvancedCardSetup: (advancedCards: AdvancedCardSetup) => set({ advancedCards, ts: Date.now() }),
                     updateGameBoardRow: (gameBoardRow: GameBoardRow) => {
                         const gameBoard = _.cloneDeep(get().gameBoard)!
-                        if (get().gameBoard) {
-                            const foundIndex = get().gameBoard?.findIndex((row) => row.item === gameBoardRow.item)
-                            if (foundIndex !== undefined && foundIndex !== -1) {
-                                const gameBoard = _.cloneDeep(get().gameBoard)!
+                        if (gameBoard) {
+                            const foundIndex = gameBoard.findIndex((row) => row.item === gameBoardRow.item)
+                            if (foundIndex !== -1) {
                                 _.set(gameBoard, `[${foundIndex}]`, {
                                     ...gameBoard[foundIndex],
                                     locked: gameBoardRow.locked,

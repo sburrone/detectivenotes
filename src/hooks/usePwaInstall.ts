@@ -19,6 +19,7 @@ export const usePwaInstall = () => {
     useEffect(() => {
         const handleBeforeInstallPrompt = (e: Event) => {
             e.preventDefault() // Suppress the browser's automatic install prompt
+            console.log('AAA e')
             setInstallPrompt(e as BeforeInstallPromptEvent)
         }
         const handleAppInstalled = () => {

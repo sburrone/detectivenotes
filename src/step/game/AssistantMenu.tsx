@@ -7,8 +7,8 @@ import { useState } from 'react'
 import TextWithIcon from '../../components/TextWithIcon.tsx'
 import { Check, House, PersonSearch, Swords } from '@nine-thirty-five/material-symbols-react/sharp'
 import { Button } from '../../components/CustomButtons.tsx'
-import { BoardIcon, UpdateItemPayload } from '../../types.ts'
 import { useSettingsStore } from '../../store/useSettingsStore.ts'
+import { getAssistantUpdates } from './assistantLogic.ts'
 
 export interface IAssistantMenuProps {
     open: boolean
@@ -39,101 +39,21 @@ export const AssistantMenu = ({ open, setOpen, disableModal }: IAssistantMenuPro
         setOpen(open)
     }
 
-    const assistantUpdate = ({
-        whoAsked,
-        whoAnswered,
-        suspectAsked,
-        weaponAsked,
-        roomAsked,
-    }: {
-        whoAsked: string
-        whoAnswered: string
-        suspectAsked: string
-        weaponAsked: string
-        roomAsked: string
-    }) => {
+    const assistantUpdate = () => {
         if (!players || players.length === 0) return
 
-        let playersToUpdate: string[] = []
-
-        if (whoAsked === '%myself%') {
-            if (whoAnswered === '%nobody%') {
-                playersToUpdate = [...players]
-            } else {
-                const answeredIndex = players.indexOf(whoAnswered)
-                if (answeredIndex === -1) return
-                playersToUpdate = players.slice(0, answeredIndex + 1)
-            }
-        } else if (whoAnswered === '%myself%') {
-            const askedIndex = players.indexOf(whoAsked)
-            if (askedIndex === -1) return
-            playersToUpdate = players.slice(askedIndex)
-        } else {
-            const askedIndex = players.indexOf(whoAsked)
-            if (askedIndex === -1) return
-
-            if (whoAnswered === '%nobody%') {
-                playersToUpdate = players.filter((p) => p !== whoAsked)
-            } else {
-                const answeredIndex = players.indexOf(whoAnswered)
-                if (answeredIndex === -1) return
-
-                const n = players.length
-                const result: string[] = []
-
-                let i = (askedIndex + 1) % n
-
-                while (i !== answeredIndex) {
-                    result.push(players[i])
-                    i = (i + 1) % n
-
-                    if (i === askedIndex) break
-                }
-
-                playersToUpdate = result
-            }
-        }
-
-        const guesses = [suspectAsked, weaponAsked, roomAsked]
-        const payload: UpdateItemPayload[] = []
-
-        guesses.map((guess) => {
-            const row = gameBoard?.find((row) => row.item === guess)
-            if (row?.locked) return
-
-            playersToUpdate.map((player) => {
-                const playerIndex = players.indexOf(player)
-                const badge = row?.values[playerIndex].badge ?? 0
-                const icon = row?.values[playerIndex].icon ?? BoardIcon.RESET
-                if (icon === BoardIcon.RESET || forceAssistantUpdate) {
-                    payload.push({ item: guess, playerIndex, value: BoardIcon.CROSS, badge, autocomplete: false })
-                }
+        updateItem(
+            getAssistantUpdates({
+                players,
+                whoAsked,
+                whoAnswered,
+                suspectAsked,
+                weaponAsked,
+                roomAsked,
+                gameBoard,
+                forceAssistantUpdate,
             })
-
-            const whoAnsweredIndex = players.indexOf(whoAnswered)
-            if (whoAnsweredIndex !== -1) {
-                const badge = row?.values[whoAnsweredIndex].badge ?? 0
-                const icon = row?.values[whoAnsweredIndex].icon
-                if (icon !== BoardIcon.CROSS && icon !== BoardIcon.CHECK) {
-                    const guessedRows = gameBoard?.filter((row) => guesses.includes(row.item))
-                    const crossedRows = guessedRows?.filter(
-                        (row) => row?.values[whoAnsweredIndex].icon === BoardIcon.CROSS
-                    )
-                    const onlyOption =
-                        crossedRows?.length === (guessedRows?.length ?? 0) - 1 &&
-                        !crossedRows?.find((row) => row.item === guess)
-                    payload.push({
-                        item: guess,
-                        playerIndex: whoAnsweredIndex,
-                        value: onlyOption ? BoardIcon.CHECK : BoardIcon.MAYBE,
-                        badge: onlyOption ? 0 : badge + 1,
-                        autocomplete: onlyOption,
-                    })
-                }
-            }
-        })
-
-        updateItem(payload)
+        )
         handleOpen(false)
     }
 
@@ -225,7 +145,7 @@ export const AssistantMenu = ({ open, setOpen, disableModal }: IAssistantMenuPro
                             whoAsked.length
                         )
                     }
-                    onClick={() => assistantUpdate({ whoAsked, whoAnswered, suspectAsked, weaponAsked, roomAsked })}
+                    onClick={() => assistantUpdate()}
                     startIcon={<Check />}
                 >
                     {formatMessage({ id: 'confirm' })}
